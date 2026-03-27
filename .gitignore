@@ -1,0 +1,17 @@
+# Compiled binaries
+cnn_train_inference/train
+cnn_train_inference/inference
+
+# Object files
+cnn_train_inference/obj/
+
+# Dataset (too large for git)
+cnn_train_inference/dataset/
+
+# VS project files
+*.vcxproj
+*.sln
+
+# OS
+.DS_Store
+Thumbs.db

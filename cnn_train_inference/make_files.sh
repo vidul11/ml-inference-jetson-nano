@@ -1,0 +1,2 @@
+make train
+make inference
