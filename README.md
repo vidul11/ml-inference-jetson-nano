@@ -2,8 +2,6 @@
 
 Face recognition CNN built from scratch using NVIDIA cuDNN and cuBLAS, deployed on a Jetson Nano. The model treats face recognition as a binary classification problem. A separate ROS2 component handles image transport between publisher and subscriber nodes.
 
-Built for UCR EE/CS 217 — GPU Architecture and Parallel Programming (Fall 2023).
-
 ---
 
 ## Repository Structure
@@ -27,12 +25,18 @@ ml-inference-jetson-nano/
 │   ├── inference.sh
 │   └── *.bin               # Pretrained weights (conv1-4, dense1-2 + biases)
 ├── Ros2_image_transport.zip # ROS2 image publisher/subscriber workspace
+├── images/
+│   └── lenet_architecture.jpeg
 └── README.md
 ```
 
 ---
 
 ## CNN Architecture
+
+LeNet-based architecture adapted for binary face classification.
+
+![LeNet Architecture](images/lenet_architecture.jpeg)
 
 4× Conv2D → MaxPool → Dense(500) → ReLU → Dense(2) → Softmax
 
@@ -54,11 +58,17 @@ Tested on **Jetson Nano** (JetPack 4.6).
 
 ---
 
+## Dataset
+
+800 images total (400 per person) collected from two team members using a Logitech C270 HD webcam. Images are assigned binary class labels (0 and 1). Place the dataset under `cnn_train_inference/dataset/` with one subfolder per class before training.
+
+---
+
 ## CNN Training and Inference
 
 ```bash
-git clone https://github.com/UCR-CSEE217/finalproject-f23-ml-inference-using-ros
-cd cnn_train_inference
+git clone https://github.com/vidul11/ml-inference-jetson-nano.git
+cd ml-inference-jetson-nano/cnn_train_inference
 bash make_files.sh
 bash train.sh
 bash inference.sh
@@ -97,14 +107,25 @@ The image renders in grayscale in a window named `view`.
 
 ---
 
-## Presentation
+## Results
 
-[Project video](https://ucr.yuja.com/V/PlayList?node=39742290&a=610124213&autoplay=1)
+GPU vs CPU benchmark on matrix multiplication (1024×1024×1024):
+
+| Platform | Time |
+|----------|------|
+| GPU (Jetson) | 13.6 ms |
+| CPU | 9925 ms |
+
+The GPU delivers a ~729× speedup on this operation. Running the full LeNet inference pipeline on GPU shows a similar magnitude of improvement over CPU execution.
 
 ---
 
-## Team
+## Known Limitations
 
-- Sai Surya Vidul Chinthamaneni
-- Saketh Bachu
-- Nilesh Ram Balusu
+The CNN training/inference and ROS2 image transport both work independently. Full integration — running CNN inference inside a ROS2 subscriber node — was not completed. The blocker was configuring ROS2's CMakeLists.txt to compile `.cu` CUDA files, which requires a non-standard setup under the ROS2 compositions build system. This remains a target for future work.
+
+---
+
+## Course
+
+This project was built for **UCR EE/CS 217 — GPU Architecture and Parallel Programming (Fall 2023)** by Sai Surya Vidul Chinthamaneni, Saketh Bachu, and Nilesh Ram Balusu.
